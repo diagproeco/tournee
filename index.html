@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tournée">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Tournée Diagproeco</title>
+<style>
+:root{--vert:#2f7d46;--vert-f:#235f35;--vert-c:#e4f1e7;--fond:#f3f5f2;--texte:#1d2b22;--gris:#6b7a70;--ligne:#dfe5e0;--orange:#c46a12;--orange-c:#fbeedd;--rouge:#b3372e;--bleu:#2d6cb5;--bleu-c:#e3eefa;--jaune-c:#fbf3d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:650;letter-spacing:.2px}
+.pastille{border:0;border-radius:20px;padding:6px 11px;font-size:13px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;white-space:nowrap}
+.pastille.ok{background:#fff;color:var(--vert-f)}
+.pastille.att{background:#ffd9a8;color:#6b3a00}
+main{max-width:640px;margin:0 auto;padding:14px 14px 24px}
+.carte{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tete-sortie{display:flex;align-items:center;gap:8px}
+.tete-sortie .titre{flex:1;min-width:0}
+.tete-sortie h2{margin:0;font-size:20px}
+.tete-sortie p{margin:2px 0 0;color:var(--gris);font-size:14px}
+.fleche{width:44px;height:44px;border-radius:12px;border:1px solid var(--ligne);background:#fff;font-size:22px;line-height:1;cursor:pointer;flex:none}
+.fleche:disabled{opacity:.3}
+.infos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--vert-c);color:var(--vert-f)}
+.badge.gris{background:#eef0ee;color:var(--gris)}
+.badge.notaire{background:#efe9fb;color:#5b3f9e}
+.badge.agence{background:var(--bleu-c);color:var(--bleu)}
+.barre{height:6px;background:#eef0ee;border-radius:6px;overflow:hidden;margin-top:10px}
+.barre i{display:block;height:100%;background:var(--vert)}
+.conseil{margin:10px 0 0;font-size:14px;color:var(--vert-f)}
+.lien-bouton{background:none;border:0;color:var(--vert-f);font-weight:600;padding:10px 0 0;cursor:pointer;font-size:15px}
+.arret{display:flex;gap:12px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#eef0ee;color:var(--gris)}
+.num.fait{background:var(--vert);color:#fff}
+.num.repasser{background:var(--orange);color:#fff}
+.num.disparue{background:#d6dbd7;color:#fff}
+.corps{flex:1;min-width:0}
+.corps h3{margin:2px 0 2px;font-size:17px;line-height:1.25}
+.corps .adr{color:var(--gris);font-size:14px}
+.corps .note{font-size:13px;color:#7a6a3a;background:var(--jaune-c);border-radius:8px;padding:3px 8px;display:inline-block;margin-top:5px}
+.etat{font-size:14px;margin-top:6px;color:var(--gris)}
+.etat b{color:var(--texte)}
+.barre-boutons{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--ligne);background:#fff;font-weight:650;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--texte);padding:0 10px}
+.btn.plein{background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45}
+.barre-fin{background:var(--vert-c);color:var(--vert-f);border-radius:14px;padding:14px;margin-bottom:12px;font-weight:600}
+.barre-fin .btn{margin-top:10px}
+nav.onglets{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--ligne);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.onglets button{flex:1;border:0;background:none;padding:10px 4px 9px;font-size:13px;font-weight:600;color:var(--gris);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.onglets button .ico{font-size:21px;line-height:1}
+nav.onglets button.actif{color:var(--vert-f)}
+nav.onglets .compte{display:inline-block;min-width:18px;padding:0 5px;border-radius:10px;background:var(--orange);color:#fff;font-size:11px;line-height:18px;margin-left:3px}
+h2.section{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris);margin:18px 4px 8px}
+.discours p{font-size:19px;line-height:1.45;margin:0 0 10px}
+.discours p:last-child{margin:0}
+.qr{border-top:1px solid var(--ligne);padding:11px 0}
+.qr:first-child{border-top:0;padding-top:0}
+.qr:last-child{padding-bottom:0}
+.qr .q{color:var(--gris);font-size:15px}
+.qr .r{font-size:17px;margin-top:3px}
+.phrase{font-size:17px;margin:0}
+.petit{font-size:14px;color:var(--gris);margin:8px 0 0}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.chiffre{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.chiffre b{display:block;font-size:24px;color:var(--vert-f)}
+.chiffre span{font-size:12px;color:var(--gris)}
+.vide{color:var(--gris);text-align:center;padding:10px 0;margin:0}
+.liste-sorties .ligne-sortie{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+.ligne-sortie.courante{outline:2px solid var(--vert)}
+.ligne-sortie b{font-size:16px}
+.ligne-sortie .sous{display:block;color:var(--gris);font-size:14px;margin-top:2px}
+.voile{position:fixed;inset:0;background:rgba(20,30,24,.45);z-index:20;display:none}
+.voile.ouvert{display:block}
+.feuille{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--fond);border-radius:18px 18px 0 0;max-height:94vh;overflow:auto;transform:translateY(105%);transition:transform .22s ease;padding:0 0 calc(16px + env(safe-area-inset-bottom))}
+.feuille.ouvert{transform:none}
+.feuille .haut{position:sticky;top:0;background:var(--fond);padding:14px 16px 8px;display:flex;gap:10px;align-items:flex-start;z-index:1}
+.feuille .haut h2{margin:0;font-size:19px;flex:1}
+.feuille .haut p{margin:2px 0 0;color:var(--gris);font-size:14px}
+.fermer{width:40px;height:40px;border-radius:50%;border:0;background:#e6ebe7;font-size:20px;cursor:pointer;flex:none}
+.feuille .contenu{padding:0 16px;max-width:640px;margin:0 auto}
+.champ{margin-bottom:14px}
+.champ label,.champ .lab{display:block;font-weight:650;margin-bottom:6px;font-size:15px}
+.champ input,.champ textarea{width:100%;border:1px solid var(--ligne);border-radius:12px;padding:12px;font:inherit;font-size:17px;background:#fff;color:var(--texte)}
+.champ textarea{min-height:64px;resize:vertical}
+.choix{display:flex;gap:8px}
+.choix button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--ligne);background:#fff;font-weight:650;font-size:16px;cursor:pointer}
+.choix button.on{background:var(--vert);border-color:var(--vert);color:#fff}
+.choix button.on.non{background:#7b8780;border-color:#7b8780}
+.choix button.on.froid{background:var(--bleu);border-color:var(--bleu)}
+.choix button.on.tiede{background:#c9a227;border-color:#c9a227}
+.choix button.on.chaud{background:var(--orange);border-color:var(--orange)}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{border-radius:20px;border:1px solid var(--ligne);background:#fff;padding:9px 13px;font-size:15px;font-weight:600;cursor:pointer}
+.puces button.on{background:var(--texte);border-color:var(--texte);color:#fff}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.effacer{background:none;border:0;color:var(--rouge);font-weight:600;padding:12px;cursor:pointer;font-size:15px}
+.date-visite{color:var(--gris);font-size:14px;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2b22;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+#toast.vu{opacity:1}
+.install{background:var(--bleu-c);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.install b{display:block;margin-bottom:4px}
+.install .barre-boutons{margin-top:8px}
+.panneau p{margin:0 0 10px}
+.panneau .etat-drive{font-weight:650}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tournée Diagproeco</h1>
+  <button class="pastille" id="pastille" type="button" aria-label="État de l'envoi au Drive">…</button>
+</header>
+<main id="vue"></main>
+<nav class="onglets" aria-label="Onglets">
+  <button type="button" data-onglet="sortie" class="actif"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Sortie</button>
+  <button type="button" data-onglet="phrases"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Phrases</button>
+  <button type="button" data-onglet="relances"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Relances<span id="nbRel"></span></span></button>
+</nav>
+<div class="voile" id="voile"></div>
+<section class="feuille" id="feuille" role="dialog" aria-modal="true" aria-labelledby="feuilleTitre"></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const DONNEES = {"adresses":[{"id":"a2","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"3G Immobilier (Simon Raffourt)","a":"12 place de la Grenouillère","y":"A","note":""},{"id":"a3","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Ain Pac Immo","a":"9 bis avenue Arsène d'Arsonval","y":"A","note":""},{"id":"a4","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Cabinet Petrucci Convert","a":"16 rue du 4 Septembre","y":"A","note":""},{"id":"a5","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Centrale Immobilière","a":"6 bis rue du Docteur Roux","y":"A","note":""},{"id":"a6","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Centrale Immobilière","a":"109 boulevard de Brou","y":"A","note":"Deuxième adresse"},{"id":"a7","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Guy Hoquet","a":"5 rue Gabriel Vicaire","y":"A","note":""},{"id":"a8","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Agence des Lices","a":"3 rue du Général Debeney","y":"A","note":""},{"id":"a9","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Stéphane Plaza Immobilier","a":"22 rue Charles Robin","y":"A","note":""},{"id":"a10","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Laforêt","a":"2 place Pierre Goujon","y":"A","note":""},{"id":"a11","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Laforêt Bourg gare (Perdrix Immobilier)","a":"20 boulevard Voltaire","y":"A","note":"Syndic, location, gérance"},{"id":"a12","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"ERA Agence de Brou","a":"92 boulevard de Brou","y":"A","note":""},{"id":"a13","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Century 21 Agence du Centre","a":"15 avenue Alsace-Lorraine","y":"A","note":""},{"id":"a14","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"BGI Bourg Gestion Immobilier","a":"34 avenue Alsace-Lorraine","y":"A","note":"Gestion locative"},{"id":"a15","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Agence Immobilière du Théâtre","a":"2 rue du Général Debeney","y":"A","note":""},{"id":"a16","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Nestenn Immobilier","a":"8 rue Charles Robin","y":"A","note":""},{"id":"a17","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Orpi VIP Business Immo","a":"15 rue Teynière","y":"A","note":""},{"id":"a18","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Orpi Ain Agences et Orpi Pays de l'Ain Gestion","a":"34 avenue Alphonse Baudin","y":"A","note":"Vente et gestion à la même adresse"},{"id":"a19","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Neyraud Immobilier","a":"21 place Bernard","y":"A","note":""},{"id":"a20","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Homeos Immobilier","a":"64 rue Charles Robin","y":"A","note":""},{"id":"a21","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Agence Chatelet, l'Immo des 2 Frères","a":"90 avenue du Mail","y":"A","note":""},{"id":"a22","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"So Ome","a":"22 boulevard de Brou","y":"A","note":""},{"id":"a23","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Agence Immobilière Soni","a":"5 rue des Crêts","y":"A","note":""},{"id":"a24","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Foncia","a":"4 avenue Jean Jaurès","y":"A","note":"Vente, location, syndic"},{"id":"a25","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Arthurimmo, Agence du Plateau","a":"12 boulevard de Brou","y":"A","note":""},{"id":"a26","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Guerrier Immobilier","a":"4 place des Lices","y":"A","note":""},{"id":"a27","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Immo de France","a":"14 avenue Alsace-Lorraine","y":"A","note":"Syndic, gestion"},{"id":"a28","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Citya Pays de l'Ain","a":"6 place Joubert","y":"A","note":"Syndic, gestion"},{"id":"a29","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"L'Adresse","a":"48 bis boulevard de Brou","y":"A","note":""},{"id":"a30","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"E.I.C Transactions","a":"15 avenue Alphonse Baudin","y":"A","note":"Immobilier d'entreprise"},{"id":"a31","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Bonjour Immobilier","a":"16 rue Bourgmayer","y":"A","note":""},{"id":"a32","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Agence Berry","a":"1 rue Aristide Briand","y":"A","note":"Adresse à vérifier"},{"id":"a33","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"AMB Immobilier","a":"40 bis avenue Jean Jaurès","y":"A","note":""},{"id":"a34","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"AFG Immobilier","a":"69 rue Charles Robin","y":"A","note":""},{"id":"a35","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"AFA Immobilier","a":"1 rue Largillière","y":"A","note":""},{"id":"a36","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Maéva Bernardin Immobilier","a":"4 rue Gambetta","y":"A","note":""},{"id":"a37","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Notaires Conseils Bourg-en-Bresse","a":"220 avenue des Granges Bardes","y":"N","note":""},{"id":"a38","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Notaires Conseils Bourg-en-Bresse","a":"5 avenue Alsace-Lorraine","y":"N","note":"Deuxième adresse"},{"id":"a39","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Di Guardo, Etiévant et associé","a":"150 avenue François Pignier","y":"N","note":""},{"id":"a40","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Laurianne Guillot, notaires","a":"11 avenue Alphonse Muscat","y":"N","note":""},{"id":"a41","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Julie Euzière","a":"373 rue de la Chambière","y":"N","note":""},{"id":"a42","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"HMF","a":"6 rue Charles Robin","y":"N","note":""},{"id":"a43","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Julien Vuiton","a":"15 avenue Alphonse Baudin","y":"N","note":""},{"id":"a44","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Jean-Michel Mathieu et Nicolas Pons","a":"10 rue Gabriel Vicaire","y":"N","note":""},{"id":"a45","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Nesrine Chibi et Sylvain Yuste","a":"4 rue du Général Debeney","y":"N","note":""},{"id":"a46","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Grégoire Masure","a":"41 boulevard de Brou","y":"N","note":""},{"id":"a47","t":"1. Bourg centre","c":"Bourg-en-Bresse","n":"Capucine Labaquère","a":"54 rue Bourgmayer","y":"N","note":""},{"id":"a48","t":"2. Autour de Bourg","c":"Viriat","n":"Viriat Immobilier","a":"350 rue Prosper Convert","y":"A","note":""},{"id":"a49","t":"2. Autour de Bourg","c":"Viriat","n":"Sarah Laforest","a":"451 rue Prosper Convert","y":"N","note":""},{"id":"a50","t":"2. Autour de Bourg","c":"Péronnas","n":"Immosalignac","a":"1352 avenue de Lyon","y":"A","note":""},{"id":"a51","t":"2. Autour de Bourg","c":"Péronnas","n":"Ulrich Pangou","a":"1133 avenue de Lyon","y":"N","note":""},{"id":"a52","t":"2. Autour de Bourg","c":"Saint-Denis-lès-Bourg","n":"Immovalys","a":"82 rue Clostermann","y":"A","note":""},{"id":"a53","t":"2. Autour de Bourg","c":"Saint-Denis-lès-Bourg","n":"Côté Soleil","a":"1250 avenue de Trévoux, immeuble Le Grand Large","y":"A","note":""},{"id":"a54","t":"2. Autour de Bourg","c":"Saint-Denis-lès-Bourg","n":"Murielle Santiquet-Loup","a":"244 rue du Point du Jour, immeuble Les Cadalles","y":"N","note":""},{"id":"a55","t":"2. Autour de Bourg","c":"Ceyzériat","n":"RVM Immobilier","a":"20 rue Jérôme Lalande","y":"A","note":""},{"id":"a56","t":"2. Autour de Bourg","c":"Ceyzériat","n":"Revermont Immobilier","a":"12 rue Joseph Bernier","y":"A","note":""},{"id":"a57","t":"2. Autour de Bourg","c":"Ceyzériat","n":"Barbara Breuil","a":"56 rue Antoine Thermes","y":"N","note":""},{"id":"a58","t":"3. Autour d'Attignat","c":"Attignat","n":"Bernollin Immobilier","a":"490 Grande Rue","y":"A","note":""},{"id":"a59","t":"3. Autour d'Attignat","c":"Attignat","n":"Jouvent Immobilier","a":"211 Grande Rue","y":"A","note":""},{"id":"a60","t":"3. Autour d'Attignat","c":"Attignat","n":"TGE Immobilier","a":"2301 route d'Etrez","y":"A","note":"Vitrine à vérifier"},{"id":"a61","t":"3. Autour d'Attignat","c":"Attignat","n":"Montagnon et associés (bureau d'Attignat)","a":"579 Grande Rue","y":"N","note":""},{"id":"a62","t":"3. Autour d'Attignat","c":"Polliat","n":"Eclipse Immobilier","a":"27 route de Bourg-en-Bresse","y":"A","note":""},{"id":"a63","t":"3. Autour d'Attignat","c":"Montrevel-en-Bresse","n":"Century 21 Camaz Immobilier","a":"22 Grande Rue","y":"A","note":""},{"id":"a64","t":"3. Autour d'Attignat","c":"Montrevel-en-Bresse","n":"Immobresse","a":"19 Grande Rue","y":"A","note":""},{"id":"a65","t":"3. Autour d'Attignat","c":"Montrevel-en-Bresse","n":"Orpi VIP Business Immo","a":"40 place de la Grenette","y":"A","note":""},{"id":"a66","t":"3. Autour d'Attignat","c":"Montrevel-en-Bresse","n":"Montagnon et associés","a":"20 route de Bourg","y":"N","note":""},{"id":"a67","t":"3. Autour d'Attignat","c":"Marboz","n":"Guyon Janin Immobilier","a":"138 avenue de Bourgogne","y":"A","note":""},{"id":"a68","t":"3. Autour d'Attignat","c":"Marboz","n":"Laforêt Marboz","a":"23 rue des Fleurs","y":"A","note":""},{"id":"a69","t":"3. Autour d'Attignat","c":"Saint-Julien-sur-Reyssouze","n":"Groupe RD Immo","a":"125 route de Lescheroux","y":"A","note":""},{"id":"a70","t":"3. Autour d'Attignat","c":"Saint-Trivier-de-Courtes","n":"Imogroup","a":"14 Le Bourg","y":"A","note":""},{"id":"a71","t":"3. Autour d'Attignat","c":"Saint-Trivier-de-Courtes","n":"Alexandre Bonneau","a":"70 C rue des Platières","y":"N","note":""},{"id":"a72","t":"4. Vers la Saône","c":"Pont-de-Vaux","n":"L'Av'Immo et Top Immobilier","a":"26 rue Maréchal de Lattre de Tassigny","y":"A","note":"Deux enseignes à la même adresse"},{"id":"a73","t":"4. Vers la Saône","c":"Pont-de-Vaux","n":"Laurent Immobilier","a":"74 rue Maréchal de Lattre de Tassigny","y":"A","note":""},{"id":"a74","t":"4. Vers la Saône","c":"Pont-de-Vaux","n":"Arthurimmo, Au Coup de Cœur Immobilier","a":"64 rue Maréchal de Lattre de Tassigny","y":"A","note":""},{"id":"a75","t":"4. Vers la Saône","c":"Pont-de-Vaux","n":"Action Immobilier Dussud et Pro Gestion Conseil","a":"6 place Michel Poisat","y":"A","note":"Deux enseignes à la même adresse"},{"id":"a76","t":"4. Vers la Saône","c":"Pont-de-Vaux","n":"Office notarial Pontevallois","a":"505 route de Montrevel","y":"N","note":""},{"id":"a77","t":"4. Vers la Saône","c":"Feillens","n":"Eth'Immo-Logis","a":"380 Grande Rue","y":"A","note":""},{"id":"a78","t":"4. Vers la Saône","c":"Feillens","n":"Placyr-Immo","a":"11 A impasse de la Romaine","y":"A","note":""},{"id":"a79","t":"4. Vers la Saône","c":"Feillens","n":"Agnès Rivon et Véronique Merle","a":"1274 Grande Rue","y":"N","note":""},{"id":"a80","t":"5. Mâcon","c":"Mâcon","n":"Espaces Atypiques","a":"41 rue Sigorgne","y":"A","note":""},{"id":"a81","t":"5. Mâcon","c":"Mâcon","n":"Collier Immobilier","a":"7 rue Paul Gateaud","y":"A","note":""},{"id":"a82","t":"5. Mâcon","c":"Mâcon","n":"Valdor","a":"82 rue Victor Hugo","y":"A","note":""},{"id":"a83","t":"5. Mâcon","c":"Mâcon","n":"Solution Immobilière Eco","a":"21 rue Gambetta","y":"A","note":""},{"id":"a84","t":"5. Mâcon","c":"Mâcon","n":"Coster Immobilier","a":"22 rue des Minimes","y":"A","note":""},{"id":"a85","t":"5. Mâcon","c":"Mâcon","n":"Immosame","a":"244 rue Carnot","y":"A","note":""},{"id":"a86","t":"5. Mâcon","c":"Mâcon","n":"Stéphane Plaza Immobilier","a":"37 rue Victor Hugo","y":"A","note":"Enseigne à vérifier sur place"},{"id":"a87","t":"5. Mâcon","c":"Mâcon","n":"Laforêt","a":"29 avenue Édouard Herriot","y":"A","note":"Numéro à vérifier : peut-être le 40"},{"id":"a88","t":"5. Mâcon","c":"Mâcon","n":"Orpi GL Immobilier","a":"44 bis rue Rambuteau","y":"A","note":""},{"id":"a89","t":"5. Mâcon","c":"Mâcon","n":"Quartz Immobilier","a":"14 rue Victor Hugo","y":"A","note":""},{"id":"a90","t":"5. Mâcon","c":"Mâcon","n":"Cabinet Immobilier Plouhinec","a":"7 rue Victor Hugo","y":"A","note":""},{"id":"a91","t":"5. Mâcon","c":"Mâcon","n":"Century 21 Le Grand Mâconnais","a":"2 rue Gambetta","y":"A","note":""},{"id":"a92","t":"5. Mâcon","c":"Mâcon","n":"Clairimmo","a":"7 rue Saint-Antoine","y":"A","note":""},{"id":"a93","t":"5. Mâcon","c":"Mâcon","n":"Citya Lamartine","a":"467 quai Lamartine","y":"A","note":"Syndic, gestion"},{"id":"a94","t":"5. Mâcon","c":"Mâcon","n":"L'Adresse, Charollois Immobilier","a":"16 rue Lamartine","y":"A","note":"Transaction"},{"id":"a95","t":"5. Mâcon","c":"Mâcon","n":"Charollois Immobilier","a":"1038 avenue Maréchal de Lattre de Tassigny","y":"A","note":"Location, syndic"},{"id":"a96","t":"5. Mâcon","c":"Mâcon","n":"Régie Bertrand Dépagneux","a":"80 rue Victor Hugo","y":"A","note":""},{"id":"a97","t":"5. Mâcon","c":"Mâcon","n":"Ducastel Immobilier","a":"14 rue des Minimes","y":"A","note":"Adresse à vérifier"},{"id":"a98","t":"5. Mâcon","c":"Mâcon","n":"Immo de France","a":"21 place Gardon","y":"A","note":""},{"id":"a99","t":"5. Mâcon","c":"Mâcon","n":"Immo de France BFCA","a":"173 quai Lamartine","y":"A","note":""},{"id":"a100","t":"5. Mâcon","c":"Mâcon","n":"Pruvost Immobilier","a":"110 rue Rambuteau","y":"A","note":""},{"id":"a101","t":"5. Mâcon","c":"Mâcon","n":"AD Immo","a":"5 rue Perrier","y":"A","note":""},{"id":"a102","t":"5. Mâcon","c":"Mâcon","n":"Ma Maison, Mon Histoire","a":"114 rue Rambuteau","y":"A","note":""},{"id":"a103","t":"5. Mâcon","c":"Mâcon","n":"L'Immobilier à 360°","a":"42 rue Tourneloup","y":"A","note":""},{"id":"a104","t":"5. Mâcon","c":"Mâcon","n":"AGI Mâcon","a":"79 rue du 28 Juin 1944","y":"A","note":""},{"id":"a105","t":"5. Mâcon","c":"Mâcon","n":"Hakim Izougarhen","a":"3 bis rue Gambetta","y":"N","note":""},{"id":"a106","t":"5. Mâcon","c":"Mâcon","n":"Antoine Demory (étude ADN)","a":"157 rue Fernand Léger","y":"N","note":"Excentré : en voiture"},{"id":"a107","t":"5. Mâcon","c":"Mâcon","n":"Notaires Mâcon Lacretelle","a":"69 rue Lacretelle","y":"N","note":""},{"id":"a108","t":"5. Mâcon","c":"Mâcon","n":"Romain Peillod","a":"57 rue Joseph Dufour","y":"N","note":""},{"id":"a109","t":"5. Mâcon","c":"Mâcon","n":"Paris et Associés","a":"150 rue Rambuteau","y":"N","note":""},{"id":"a110","t":"5. Mâcon","c":"Mâcon","n":"Étude Peigné-Dours","a":"11-13 rue Gabriel Jeanton","y":"N","note":""},{"id":"a111","t":"5. Mâcon","c":"Mâcon","n":"VDS Notaires","a":"112 rue Tourneloup","y":"N","note":""},{"id":"a112","t":"5. Mâcon","c":"Mâcon","n":"Gaëlle Folléa","a":"350 quai Jean Jaurès","y":"N","note":""},{"id":"a113","t":"6. Vers la Dombes","c":"Vonnas","n":"D&Co Immobilier","a":"42 rue Claude Morel","y":"A","note":""},{"id":"a114","t":"6. Vers la Dombes","c":"Pont-de-Veyle","n":"D&Co Immobilier","a":"13 Grande Rue","y":"A","note":""},{"id":"a115","t":"6. Vers la Dombes","c":"Pont-de-Veyle","n":"Agence Immobilière Soni","a":"81 Grande Rue","y":"A","note":""},{"id":"a116","t":"6. Vers la Dombes","c":"Pont-de-Veyle","n":"Cordier et associée","a":"31 Grande Rue","y":"N","note":""},{"id":"a117","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"François Mathieu Immobilier","a":"122 place des Halles","y":"A","note":""},{"id":"a118","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Square Habitat (Crédit Agricole)","a":"32 avenue Clément Desormes","y":"A","note":"Aussi listé à cette adresse : Vos Immobilières"},{"id":"a119","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Ma Maison, Mon Histoire","a":"32 rue Alphonse Baudin","y":"A","note":""},{"id":"a120","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"ERA AMR Immobilier","a":"32 rue Alphonse Baudin","y":"A","note":"Même adresse que Ma Maison, Mon Histoire"},{"id":"a121","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"RC Foncier","a":"86 place de la République","y":"A","note":""},{"id":"a122","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Mystone Immobilier","a":"27 place de la République","y":"A","note":""},{"id":"a123","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Pietrapolis","a":"45 avenue Clément Desormes","y":"A","note":""},{"id":"a124","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Laforêt","a":"49 avenue Clément Desormes","y":"A","note":""},{"id":"a125","t":"6. Vers la Dombes","c":"Châtillon-sur-Chalaronne","n":"Notlex","a":"60 avenue Foch","y":"N","note":""}],"sorties":[{"id":"s1","court":"Bourg 1","nom":"Bourg-en-Bresse : de la gare à l'avenue Alsace-Lorraine","mode":"pied","ids":["a11","a24","a18","a14","a10","a28","a27","a13"],"conseil":"Les agences qui font de la location ou de la gestion"},{"id":"s2","court":"Bourg 2","nom":"Bourg-en-Bresse : place Bernard et rue Charles Robin","mode":"pied","ids":["a19","a4","a42","a16","a9","a34","a20"],"conseil":""},{"id":"s3","court":"Bourg 3","nom":"Bourg-en-Bresse : rue Gambetta et boulevard de Brou","mode":"pied","ids":["a38","a36","a25","a22","a46","a29","a12"],"conseil":""},{"id":"s4","court":"Bourg 4","nom":"Bourg-en-Bresse : rue Teynière et place des Lices","mode":"pied","ids":["a17","a31","a26","a15","a45","a8"],"conseil":"L'Agence des Lices en dernier"},{"id":"s5","court":"Bourg 5","nom":"Bourg-en-Bresse : rue Gabriel Vicaire et le nord","mode":"pied","ids":["a47","a7","a44","a2","a32","a23","a3"],"conseil":""},{"id":"s6","court":"Bourg 6","nom":"Bourg-en-Bresse : avenue Alphonse Baudin et avenue du Mail","mode":"pied","ids":["a40","a5","a30","a43","a35","a33","a21"],"conseil":""},{"id":"s7","court":"Bourg 7","nom":"Bourg-en-Bresse : hors du centre","mode":"voiture","ids":["a41","a39","a37","a6"],"conseil":""},{"id":"s8","court":"Autour de Bourg 1","nom":"Viriat et Saint-Denis-lès-Bourg","mode":"voiture","ids":["a48","a49","a52","a53","a54"],"conseil":""},{"id":"s9","court":"Autour de Bourg 2","nom":"Péronnas et Ceyzériat","mode":"voiture","ids":["a50","a51","a55","a56","a57"],"conseil":""},{"id":"s10","court":"Autour d'Attignat 1","nom":"Attignat et Polliat","mode":"voiture","ids":["a59","a58","a61","a60","a62"],"conseil":""},{"id":"s11","court":"Autour d'Attignat 2","nom":"Montrevel-en-Bresse et Marboz","mode":"voiture","ids":["a66","a64","a63","a65","a68","a67"],"conseil":""},{"id":"s12","court":"Autour d'Attignat 3","nom":"Saint-Julien-sur-Reyssouze et Saint-Trivier-de-Courtes","mode":"voiture","ids":["a69","a70","a71"],"conseil":""},{"id":"s13","court":"Vers la Saône","nom":"Pont-de-Vaux et Feillens","mode":"voiture","ids":["a76","a72","a74","a73","a75","a77","a79","a78"],"conseil":""},{"id":"s14","court":"Mâcon 1","nom":"Mâcon : rue Sigorgne et rue Victor Hugo","mode":"pied","ids":["a80","a94","a89","a90","a81","a86","a96","a82"],"conseil":""},{"id":"s15","court":"Mâcon 2","nom":"Mâcon : quai Lamartine, rue des Minimes et rue Carnot","mode":"pied","ids":["a99","a103","a84","a97","a111","a108","a85"],"conseil":""},{"id":"s16","court":"Mâcon 3","nom":"Mâcon : rue Gambetta et quai Lamartine","mode":"pied","ids":["a110","a83","a91","a93","a105","a87","a106"],"conseil":"La dernière adresse est excentrée : en voiture"},{"id":"s17","court":"Mâcon 4","nom":"Mâcon : rue Perrier, rue Rambuteau et rue Lacretelle","mode":"pied","ids":["a101","a88","a100","a102","a107","a109"],"conseil":""},{"id":"s18","court":"Mâcon 5","nom":"Mâcon : place Gardon et quai Jean Jaurès","mode":"pied","ids":["a95","a104","a92","a98","a112"],"conseil":""},{"id":"s19","court":"Vers la Dombes 1","nom":"Châtillon-sur-Chalaronne","mode":"pied","ids":["a117","a122","a121","a119","a120","a118","a123","a124","a125"],"conseil":""},{"id":"s20","court":"Vers la Dombes 2","nom":"Vonnas et Pont-de-Veyle","mode":"voiture","ids":["a113","a114","a116","a115"],"conseil":""}]};
+const LIEN_DEVIS = "https://diagproeco.github.io/agences/";
+const ADR = {}; DONNEES.adresses.forEach(a => ADR[a.id] = a);
+const SORTIE_DE = {}; DONNEES.sorties.forEach(s => s.ids.forEach(id => SORTIE_DE[id] = s));
+
+/* ---------- Mémoire du téléphone ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let visites = LS.get("tn_visites", {});
+let envoi = LS.get("tn_envoi", { asend: {}, suppr: [] });
+if (!envoi.asend) envoi.asend = {};
+if (!Array.isArray(envoi.suppr)) envoi.suppr = [];
+let drive = LS.get("tn_drive", null);
+let courante = LS.get("tn_sortie", null);
+let onglet = "sortie";
+let installEvt = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function aujourdhui(dec) {
+  const d = new Date(); if (dec) d.setDate(d.getDate() + dec);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function joursDepuis(iso) {
+  if (!iso) return 0;
+  const [y, m, j] = iso.split("-").map(Number);
+  const a = new Date(y, m - 1, j), b = new Date(); b.setHours(0, 0, 0, 0);
+  return Math.round((b - a) / 86400000);
+}
+function dateFr(iso) { if (!iso) return ""; const [y, m, j] = iso.split("-"); return j + "/" + m + "/" + y; }
+function dateCourte(iso) { if (!iso) return ""; const [y, m, j] = iso.split("-"); return j + "/" + m; }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("vu"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("vu"), 2600); }
+
+/* ---------- État d'une adresse ---------- */
+function etat(id) {
+  const v = visites[id];
+  if (!v) return "afaire";
+  if (v.disparue) return "disparue";
+  if (v.absent && !v.repasse) return "repasser";
+  return "fait";
+}
+function faites(s) { return s.ids.filter(id => etat(id) !== "afaire").length; }
+function prenom(contact) { const m = String(contact || "").trim().match(/^[^,;(\s]+/); return m ? m[0] : ""; }
+function numero(t) { return String(t || "").replace(/[^\d+]/g, ""); }
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function lienSms(num, texte) { return "sms:" + numero(num) + (IOS ? "&" : "?") + "body=" + encodeURIComponent(texte); }
+function texteMerci(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco, merci pour votre accueil. Voici l'appli de devis : " + LIEN_DEVIS; }
+function texteRelance(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco. Vous avez pu regarder l'appli ? Au prochain dossier, faites juste une demande dedans, on s'occupe du reste."; }
+function lienCarte(a, mode) {
+  const dest = a.n + ", " + a.a + ", " + a.c;
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + "&travelmode=" + (mode === "voiture" ? "driving" : "walking");
+}
+function sortieCourante() {
+  let s = DONNEES.sorties.find(x => x.id === courante);
+  if (!s) s = DONNEES.sorties.find(x => faites(x) < x.ids.length) || DONNEES.sorties[0];
+  return s;
+}
+
+/* ---------- Onglet Sortie ---------- */
+function vueSortie() {
+  const s = sortieCourante(), i = DONNEES.sorties.indexOf(s), n = faites(s), tot = s.ids.length;
+  let h = "";
+  h += blocInstall();
+  h += '<div class="carte"><div class="tete-sortie">'
+    + '<button class="fleche" type="button" data-act="prec" aria-label="Sortie précédente"' + (i === 0 ? " disabled" : "") + '>‹</button>'
+    + '<div class="titre"><h2>' + esc(s.court) + '</h2><p>' + esc(s.nom) + '</p></div>'
+    + '<button class="fleche" type="button" data-act="suiv" aria-label="Sortie suivante"' + (i === DONNEES.sorties.length - 1 ? " disabled" : "") + '>›</button></div>'
+    + '<div class="infos"><span class="badge">' + (s.mode === "voiture" ? "En voiture" : "À pied") + '</span><span class="badge gris">' + n + " sur " + tot + " faite" + (n > 1 ? "s" : "") + '</span><span class="badge gris">Sortie ' + (i + 1) + " sur " + DONNEES.sorties.length + '</span></div>'
+    + '<div class="barre"><i style="width:' + Math.round(100 * n / tot) + '%"></i></div>'
+    + (s.conseil ? '<p class="conseil">' + esc(s.conseil) + '</p>' : "")
+    + '<button class="lien-bouton" type="button" data-act="toutes">Toutes les sorties ›</button></div>';
+  if (n === tot && i < DONNEES.sorties.length - 1) {
+    h += '<div class="barre-fin">Sortie terminée. Bravo !<button class="btn plein" type="button" data-act="suiv">Passer à la sortie suivante</button></div>';
+  }
+  s.ids.forEach((id, k) => {
+    const a = ADR[id], v = visites[id], e = etat(id);
+    let ligne = "À faire";
+    if (v) {
+      const bouts = [];
+      if (e === "disparue") bouts.push("<b>Agence fermée ou disparue</b>");
+      else if (e === "repasser") bouts.push("<b>À repasser</b> : responsable absent");
+      else {
+        bouts.push("Visitée le " + dateCourte(v.date));
+        if (v.appli === "Oui") bouts.push("<b>appli installée</b>");
+        else if (v.appli === "Non") bouts.push("appli pas installée");
+        if (v.reaction) bouts.push(esc(v.reaction.toLowerCase()));
+        if (v.contact) bouts.push(esc(v.contact));
+      }
+      ligne = bouts.join(" · ");
+    }
+    h += '<div class="carte"><div class="arret"><div class="num ' + (e === "afaire" ? "" : e) + '">' + (e === "fait" ? "✓" : k + 1) + '</div><div class="corps">'
+      + '<h3>' + esc(a.n) + '</h3><div class="adr">' + esc(a.a) + ", " + esc(a.c) + ' <span class="badge ' + (a.y === "N" ? "notaire" : "agence") + '">' + (a.y === "N" ? "Notaire" : "Agence") + '</span></div>'
+      + (a.note ? '<div class="note">' + esc(a.note) + '</div>' : "")
+      + '<div class="etat">' + ligne + '</div>'
+      + '<div class="barre-boutons"><a class="btn" href="' + esc(lienCarte(a, s.mode)) + '" target="_blank" rel="noopener">Y aller</a>'
+      + '<button class="btn ' + (v ? "" : "plein") + '" type="button" data-visite="' + id + '">' + (v ? "Modifier" : "Visite") + '</button></div>'
+      + '</div></div></div>';
+  });
+  return h;
+}
+function vueToutes() {
+  const c = sortieCourante();
+  let h = '<h2 class="section">Toutes les sorties</h2><div class="liste-sorties">';
+  let tour = "";
+  DONNEES.sorties.forEach(s => {
+    const t = ADR[s.ids[0]].t;
+    if (t !== tour) { tour = t; h += '<h2 class="section">' + esc(t.replace(/^\d+\.\s*/, "")) + '</h2>'; }
+    const n = faites(s);
+    h += '<button type="button" class="ligne-sortie' + (s === c ? " courante" : "") + '" data-sortie="' + s.id + '"><b>' + esc(s.court) + '</b>'
+      + '<span class="sous">' + esc(s.nom) + '</span><span class="sous">' + s.ids.length + " adresses · " + (s.mode === "voiture" ? "en voiture" : "à pied") + " · " + n + " faite" + (n > 1 ? "s" : "") + '</span>'
+      + '<span class="barre" style="display:block"><i style="width:' + Math.round(100 * n / s.ids.length) + '%"></i></span></button>';
+  });
+  return h + "</div>";
+}
+function blocInstall() {
+  const seul = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (seul || LS.get("tn_install_vu", false)) return "";
+  let h = '<div class="install"><b>Installe l\'appli sur ton téléphone</b>';
+  if (installEvt) h += "Elle s'ouvrira d'un coup et marchera même sans réseau.<div class=\"barre-boutons\"><button class=\"btn plein\" type=\"button\" data-act=\"installer\">Installer</button><button class=\"btn\" type=\"button\" data-act=\"plustard\">Plus tard</button></div>";
+  else if (IOS) h += "Dans Safari : bouton Partager (le carré avec la flèche), puis « Sur l'écran d'accueil ».<div class=\"barre-boutons\"><button class=\"btn\" type=\"button\" data-act=\"plustard\">C'est fait</button></div>";
+  else h += "Menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».<div class=\"barre-boutons\"><button class=\"btn\" type=\"button\" data-act=\"plustard\">C'est fait</button></div>";
+  return h + "</div>";
+}
+
+/* ---------- Onglet Phrases ---------- */
+function vuePhrases() {
+  const QR = [
+    ["On a déjà quelqu'un.", "Gardez-le. Gardez juste l'appli, pour le jour où il n'est pas disponible."],
+    ["Envoyez-nous un mail.", "Je vous envoie le lien par SMS. Votre numéro ?"],
+    ["On n'a pas le temps.", "Dix secondes, je vous la mets."],
+    ["C'est combien ?", "Faites une demande dans l'appli, vous recevez le devis. Et vos vendeurs peuvent payer en 4 fois."],
+    ["Notre réseau nous impose un diagnostiqueur.", "D'accord. Gardez l'appli quand même, on ne sait jamais.", "Coche « Réseau imposé » dans la fiche."],
+    ["Le responsable n'est pas là.", "", "Laisse une carte, demande son prénom et son jour de présence, coche « Responsable absent »."],
+    ["Vous faites l'audit énergétique ?", "Oui, pour les maisons individuelles."]
+  ];
+  let h = '<h2 class="section">À l\'accueil</h2><div class="carte"><p class="phrase">« Bonjour, qui s\'occupe de commander les diagnostics chez vous ? »</p></div>';
+  h += '<h2 class="section">Le discours</h2><div class="carte discours">'
+    + "<p>« Bonjour, je suis Marilyne, de Diagproeco, les diagnostics immobiliers d'Attignat. »</p>"
+    + "<p>« Je sais que vous avez vos diagnostiqueurs, mais testez-nous quand même une fois. »</p>"
+    + "<p>« Je vous mets notre appli de devis sur votre téléphone, ça prend dix secondes. »</p></div>";
+  h += '<h2 class="section">La carte</h2><div class="carte"><p class="phrase">Pose la carte NFC contre son téléphone : en haut du dos sur un iPhone, au milieu du dos sur un Android. Rien ne se passe ? Il flashe le QR code avec l\'appareil photo.</p><p class="petit">La carte NFC repart avec toi. Laisse 2 ou 3 cartes papier pour les collègues.</p></div>';
+  h += '<h2 class="section">S\'ils disent…</h2><div class="carte">';
+  QR.forEach(([q, r, n]) => { h += '<div class="qr"><div class="q">« ' + esc(q) + ' »</div>' + (r ? '<div class="r">« ' + esc(r) + ' »</div>' : "") + (n ? '<p class="petit">' + esc(n) + "</p>" : "") + "</div>"; });
+  h += "</div>";
+  h += '<h2 class="section">Avant de repartir</h2><div class="carte"><p class="phrase">« Je vous envoie le lien par SMS, comme ça vous l\'avez sous la main. »</p><p class="petit">Demande son prénom et son portable, puis « Enregistrer + SMS » dans la fiche.</p></div>';
+  h += '<h2 class="section">Chez un notaire</h2><div class="carte"><p class="phrase">« Quand un vendeur vous demande un diagnostiqueur, donnez-lui cette carte : il fait sa demande de devis lui-même, en quelques clics. »</p></div>';
+  h += '<h2 class="section">Seulement si l\'agent est intéressé</h2><div class="carte"><p class="phrase">« Vous pouvez aussi envoyer l\'appli à vos vendeurs et à vos bailleurs : ils font leur demande de devis eux-mêmes. »</p></div>';
+  return h;
+}
+
+/* ---------- Onglet Relances ---------- */
+function aRelancer() {
+  return Object.values(visites).filter(v => !v.disparue && !v.demande && !v.relance && numero(v.portable).length >= 6 && !(v.absent && !v.repasse) && joursDepuis(v.date) >= 7)
+    .sort((x, y) => x.date < y.date ? -1 : 1);
+}
+function aRepasser() {
+  return Object.values(visites).filter(v => !v.disparue && !v.repasse && (v.absent || ((v.appli === "Oui" || v.reaction === "Chaud" || v.reaction === "Tiède") && joursDepuis(v.date) >= 30)))
+    .sort((x, y) => x.date < y.date ? -1 : 1);
+}
+function vueRelances() {
+  const tout = Object.values(visites).filter(v => !v.disparue && !(v.absent && !v.repasse && !v.appli));
+  const nb = tout.length, apps = tout.filter(v => v.appli === "Oui").length, dem = tout.filter(v => v.demande).length;
+  const pl = (n, un, plus) => '<b>' + n + '</b><span>' + (n > 1 ? plus : un) + '</span>';
+  let h = '<div class="chiffres"><div class="chiffre">' + pl(nb, "visite", "visites") + '</div><div class="chiffre">' + pl(apps, "appli installée", "applis installées") + '</div><div class="chiffre">' + pl(dem, "demande reçue", "demandes reçues") + '</div></div>';
+  const rel = aRelancer(), rep = aRepasser();
+  h += '<h2 class="section">SMS de relance, une semaine après</h2>';
+  if (!rel.length) h += '<div class="carte"><p class="vide">Personne à relancer pour l\'instant.</p></div>';
+  rel.forEach(v => {
+    const a = ADR[v.a];
+    h += '<div class="carte"><div class="corps"><h3>' + esc(a.n) + '</h3><div class="adr">' + esc(a.c) + " · visitée le " + dateCourte(v.date) + (v.contact ? " · " + esc(v.contact) : "") + '</div>'
+      + '<div class="barre-boutons"><button class="btn plein" type="button" data-relance="' + v.a + '">Envoyer le SMS</button><button class="btn" type="button" data-visite="' + v.a + '">Fiche</button></div></div></div>';
+  });
+  h += '<h2 class="section">À repasser</h2>';
+  if (!rep.length) h += '<div class="carte"><p class="vide">Rien à repasser pour l\'instant.</p></div>';
+  rep.forEach(v => {
+    const a = ADR[v.a], s = SORTIE_DE[v.a];
+    h += '<div class="carte"><div class="corps"><h3>' + esc(a.n) + '</h3><div class="adr">' + esc(a.a) + ", " + esc(a.c) + '</div><div class="etat">' + (v.absent ? "Responsable absent le " + dateCourte(v.date) : "Visitée le " + dateCourte(v.date) + (v.appli === "Oui" ? " · appli installée" : "") + (v.reaction ? " · " + esc(v.reaction.toLowerCase()) : "")) + '</div>'
+      + '<div class="barre-boutons"><a class="btn" href="' + esc(lienCarte(a, s ? s.mode : "pied")) + '" target="_blank" rel="noopener">Y aller</a><button class="btn plein" type="button" data-repasse="' + v.a + '">Repassé</button><button class="btn" type="button" data-visite="' + v.a + '">Fiche</button></div></div></div>';
+  });
+  h += '<p class="petit" style="text-align:center">Relance : un SMS une semaine après la visite. Repasser : un mois après, seulement si l\'appli est installée ou si l\'accueil était tiède ou chaud.</p>';
+  return h;
+}
+
+/* ---------- Fiche de visite ---------- */
+let fiche = null;
+function ouvrirFiche(id) {
+  const a = ADR[id], v = visites[id];
+  fiche = { id, data: v ? Object.assign({}, v) : { appli: "", contact: "", portable: "", reaction: "", reseau: false, absent: false, disparue: false, demande: false, notes: "" } };
+  rendreFiche();
+  $("voile").classList.add("ouvert"); $("feuille").classList.add("ouvert");
+  $("feuille").scrollTop = 0;
+}
+function rendreFiche() {
+  const a = ADR[fiche.id], d = fiche.data, v = visites[fiche.id];
+  const bt = (champ, val, cls) => '<button type="button" class="' + (cls || "") + (d[champ] === val ? " on" : "") + '" data-champ="' + champ + '" data-val="' + val + '">' + val + "</button>";
+  const pu = (champ, txt) => '<button type="button" class="' + (d[champ] ? "on" : "") + '" data-puce="' + champ + '">' + txt + "</button>";
+  const aPortable = numero(d.portable).length >= 6;
+  $("feuille").innerHTML = '<div class="haut"><div style="flex:1;min-width:0"><h2 id="feuilleTitre">' + esc(a.n) + '</h2><p>' + esc(a.a) + ", " + esc(a.c) + '</p></div><button class="fermer" type="button" data-act="fermer" aria-label="Fermer">✕</button></div>'
+    + '<div class="contenu">'
+    + '<p class="date-visite">' + (v ? "Visite du " + dateFr(v.date) : "Visite du " + dateFr(aujourdhui())) + (v && v.relance ? " · SMS de relance le " + dateCourte(v.relance) : "") + (v && v.repasse ? " · repassée le " + dateCourte(v.repasse) : "") + '</p>'
+    + '<div class="champ"><span class="lab">Appli de devis installée ?</span><div class="choix">' + bt("appli", "Oui") + bt("appli", "Non", "non") + '</div></div>'
+    + '<div class="champ"><label for="fContact">Prénom et rôle</label><input id="fContact" autocomplete="off" autocapitalize="words" placeholder="ex. Julie, assistante" value="' + esc(d.contact) + '"></div>'
+    + '<div class="champ"><label for="fPortable">Portable</label><input id="fPortable" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78" value="' + esc(d.portable) + '"></div>'
+    + '<div class="champ"><span class="lab">Accueil</span><div class="choix">' + bt("reaction", "Froid", "froid") + bt("reaction", "Tiède", "tiede") + bt("reaction", "Chaud", "chaud") + '</div></div>'
+    + '<div class="champ"><div class="puces">' + pu("reseau", "Réseau imposé") + pu("absent", "Responsable absent") + pu("disparue", "Agence fermée ou disparue") + pu("demande", "Demande reçue") + '</div></div>'
+    + '<div class="champ"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Facultatif">' + esc(d.notes) + '</textarea></div>'
+    + '<div class="actions"><button class="btn plein" type="button" data-act="enregistrerSms" id="btnSms"' + (aPortable ? "" : " disabled") + '>Enregistrer + SMS de merci</button>'
+    + '<button class="btn" type="button" data-act="enregistrer">Enregistrer</button>'
+    + (v ? '<button class="effacer" type="button" data-act="effacer">Effacer cette visite</button>' : "") + "</div></div>";
+  const maj = () => { d.contact = $("fContact").value; d.portable = $("fPortable").value; d.notes = $("fNotes").value; $("btnSms").disabled = numero(d.portable).length < 6; };
+  ["fContact", "fPortable", "fNotes"].forEach(x => $(x).addEventListener("input", maj));
+}
+function fermerFiche() { $("voile").classList.remove("ouvert"); $("feuille").classList.remove("ouvert"); fiche = null; }
+function enregistrer(avecSms) {
+  if (!fiche) return;
+  const id = fiche.id, d = fiche.data, ancien = visites[id];
+  d.contact = $("fContact").value.trim(); d.portable = $("fPortable").value.trim(); d.notes = $("fNotes").value.trim();
+  const v = Object.assign({}, ancien || {}, d);
+  v.a = id; v.id = "v-" + id;
+  if (!ancien || (ancien.absent && !d.absent && !ancien.appli && !ancien.contact)) v.date = aujourdhui();
+  v.rev = (ancien && ancien.rev || 0) + 1;
+  visites[id] = v; LS.set("tn_visites", visites);
+  envoi.asend[v.id] = true; envoi.suppr = envoi.suppr.filter(x => x !== v.id); LS.set("tn_envoi", envoi);
+  fermerFiche(); rendre(); planifier(300);
+  if (avecSms && numero(v.portable).length >= 6) { toast("Visite enregistrée"); setTimeout(() => { location.href = lienSms(v.portable, texteMerci(v)); }, 150); }
+  else toast("Visite enregistrée");
+}
+function effacer() {
+  if (!fiche) return;
+  const id = fiche.id, v = visites[id];
+  if (!v || !confirm("Effacer la visite chez " + ADR[id].n + " ?")) return;
+  delete visites[id]; LS.set("tn_visites", visites);
+  delete envoi.asend[v.id]; if (!envoi.suppr.includes(v.id)) envoi.suppr.push(v.id); LS.set("tn_envoi", envoi);
+  fermerFiche(); rendre(); planifier(300); toast("Visite effacée");
+}
+function marquer(id, champ) {
+  const v = visites[id]; if (!v) return;
+  v[champ] = aujourdhui(); v.rev = (v.rev || 0) + 1;
+  LS.set("tn_visites", visites); envoi.asend[v.id] = true; LS.set("tn_envoi", envoi);
+  rendre(); planifier(300);
+}
+
+/* ---------- Envoi au Drive, tout seul dès qu'il y a du réseau ---------- */
+let envoiEnCours = false, minuterie = null, essais = 0, derniereErreur = "";
+function ligneDrive(v) {
+  const a = ADR[v.a], s = SORTIE_DE[v.a];
+  const puces = [v.reseau ? "Réseau imposé" : "", v.absent ? "Responsable absent" : "", v.disparue ? "Agence fermée ou disparue" : "", v.demande ? "Demande reçue" : "", v.notes || ""].filter(Boolean).join(". ");
+  return { id: v.id, date: v.date, tournee: a.t, sortie: s ? s.court : "", commune: a.c, nom: a.n, type: a.y === "N" ? "Notaire" : "Agence", adresse: a.a,
+    appli: v.appli || "", contact: v.contact || "", portable: v.portable || "", reaction: v.reaction || "", relance: v.relance || "", repasse: v.repasse || "", notes: puces };
+}
+function enAttente() { return Object.keys(envoi.asend).length + envoi.suppr.length; }
+function planifier(ms) { clearTimeout(minuterie); minuterie = setTimeout(synchroniser, ms); }
+async function poste(corps) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+  let r, txt;
+  try { r = await fetch(drive.u, { method: "POST", body: JSON.stringify(Object.assign({ k: drive.k }, corps)), signal: ctl.signal, cache: "no-store", credentials: "omit", redirect: "follow" }); txt = await r.text(); }
+  catch (e) { throw { code: "reseau" }; } finally { clearTimeout(t); }
+  let j = null; try { j = JSON.parse(txt); } catch (e) {}
+  if (!j) throw { code: "reponse" };
+  if (!j.ok) throw { code: j.err || "refus" };
+  return j;
+}
+async function synchroniser() {
+  majPastille();
+  if (!drive || envoiEnCours || !enAttente()) return;
+  if (navigator.onLine === false) { planifier(30000); return; }
+  envoiEnCours = true; majPastille();
+  const ids = Object.keys(envoi.asend), revs = {}, lignes = [];
+  ids.forEach(vid => { const v = visites[vid.slice(2)]; if (v) { revs[vid] = v.rev; lignes.push(ligneDrive(v)); } });
+  const suppr = envoi.suppr.slice();
+  try {
+    await poste({ visites: lignes, suppr });
+    ids.forEach(vid => { const v = visites[vid.slice(2)]; if (!v || v.rev === revs[vid]) delete envoi.asend[vid]; });
+    envoi.suppr = envoi.suppr.filter(x => !suppr.includes(x));
+    LS.set("tn_envoi", envoi); essais = 0; derniereErreur = "";
+  } catch (e) {
+    essais++; derniereErreur = e && e.code || "erreur";
+    planifier(Math.min(300000, 15000 * Math.pow(2, Math.min(essais, 4))));
+  } finally {
+    envoiEnCours = false; majPastille();
+    if (enAttente() && !derniereErreur) planifier(1000);
+  }
+}
+function majPastille() {
+  const p = $("pastille"), n = enAttente();
+  if (!drive) { p.className = "pastille"; p.textContent = "Envoi pas activé"; }
+  else if (envoiEnCours) { p.className = "pastille att"; p.textContent = "Envoi…"; }
+  else if (n) { p.className = "pastille att"; p.textContent = n + " à envoyer"; }
+  else { p.className = "pastille ok"; p.textContent = "Drive ✓"; }
+}
+const MSG = { reseau: "Pas de réseau pour l'instant : les visites partiront toutes seules plus tard.", cle: "Le Drive refuse la clé : redemande le lien d'activation à Geoffrey.", reponse: "Réponse inattendue du Drive.", occupe: "Le Drive est occupé, nouvel essai bientôt." };
+function panneauDrive() {
+  const n = enAttente();
+  let h = '<div class="haut"><div style="flex:1"><h2 id="feuilleTitre">Envoi au Drive</h2></div><button class="fermer" type="button" data-act="fermer" aria-label="Fermer">✕</button></div><div class="contenu panneau">';
+  if (!drive) h += "<p>Sur ce téléphone, l'envoi des visites au Drive de Geoffrey n'est pas encore activé.</p><p>Ouvre ici le lien d'activation que Geoffrey t'a envoyé. Tes visites restent quand même enregistrées dans l'appli.</p>";
+  else {
+    h += '<p class="etat-drive">' + (n ? n + " visite" + (n > 1 ? "s" : "") + " à envoyer." : "Tout est parti dans le Drive.") + "</p>";
+    if (derniereErreur) h += "<p>" + esc(MSG[derniereErreur] || ("Le Drive a refusé l'envoi (" + derniereErreur + ").")) + "</p>";
+    h += "<p>Les visites partent toutes seules dès qu'il y a du réseau.</p>";
+    if (n) h += '<div class="actions"><button class="btn plein" type="button" data-act="envoyer">Envoyer maintenant</button></div>';
+  }
+  h += "</div>";
+  fiche = null; $("feuille").innerHTML = h; $("voile").classList.add("ouvert"); $("feuille").classList.add("ouvert");
+}
+function lireActivation() {
+  const m = /#lien=([\w-]+)/.exec(location.hash || "");
+  if (!m) return null;
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+  try {
+    const o = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (o && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.u) && typeof o.k === "string" && o.k.length >= 20) { drive = { u: o.u, k: o.k }; LS.set("tn_drive", drive); return true; }
+  } catch (e) {}
+  return false;
+}
+async function testerDrive() {
+  try { await poste({ op: "test" }); toast("Envoi au Drive activé"); derniereErreur = ""; }
+  catch (e) { derniereErreur = e && e.code || "erreur"; toast(MSG[derniereErreur] || "Le Drive ne répond pas"); }
+  majPastille(); planifier(500);
+}
+
+/* ---------- Affichage et clics ---------- */
+let vueToutesOuverte = false;
+function rendre() {
+  let h;
+  if (onglet === "phrases") h = vuePhrases();
+  else if (onglet === "relances") h = vueRelances();
+  else h = vueToutesOuverte ? vueToutes() : vueSortie();
+  $("vue").innerHTML = h;
+  document.querySelectorAll("nav.onglets button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === onglet));
+  const nr = aRelancer().length + aRepasser().length;
+  $("nbRel").innerHTML = nr ? '<span class="compte">' + nr + "</span>" : "";
+  majPastille();
+}
+function allerSortie(dec) {
+  const s = sortieCourante(), i = DONNEES.sorties.indexOf(s) + dec;
+  if (i < 0 || i >= DONNEES.sorties.length) return;
+  courante = DONNEES.sorties[i].id; LS.set("tn_sortie", courante); rendre(); window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a"); if (!t) return;
+  if (t.dataset.onglet) { onglet = t.dataset.onglet; vueToutesOuverte = false; rendre(); window.scrollTo(0, 0); return; }
+  if (t.dataset.visite) { ouvrirFiche(t.dataset.visite); return; }
+  if (t.dataset.sortie) { courante = t.dataset.sortie; LS.set("tn_sortie", courante); vueToutesOuverte = false; rendre(); window.scrollTo(0, 0); return; }
+  if (t.dataset.relance) { const v = visites[t.dataset.relance]; if (!v) return; const lien = lienSms(v.portable, texteRelance(v)); marquer(t.dataset.relance, "relance"); toast("Relance notée"); setTimeout(() => { location.href = lien; }, 150); return; }
+  if (t.dataset.repasse) { marquer(t.dataset.repasse, "repasse"); toast("Noté : repassée"); return; }
+  if (t.dataset.champ && fiche) { const d = fiche.data; d.contact = $("fContact").value; d.portable = $("fPortable").value; d.notes = $("fNotes").value; d[t.dataset.champ] = d[t.dataset.champ] === t.dataset.val ? "" : t.dataset.val; rendreFiche(); return; }
+  if (t.dataset.puce && fiche) { const d = fiche.data; d.contact = $("fContact").value; d.portable = $("fPortable").value; d.notes = $("fNotes").value; d[t.dataset.puce] = !d[t.dataset.puce]; rendreFiche(); return; }
+  const act = t.dataset.act; if (!act) return;
+  if (act === "prec") allerSortie(-1);
+  else if (act === "suiv") allerSortie(1);
+  else if (act === "toutes") { vueToutesOuverte = true; rendre(); window.scrollTo(0, 0); }
+  else if (act === "fermer") fermerFiche();
+  else if (act === "enregistrer") enregistrer(false);
+  else if (act === "enregistrerSms") enregistrer(true);
+  else if (act === "effacer") effacer();
+  else if (act === "envoyer") { fermerFiche(); essais = 0; derniereErreur = ""; synchroniser(); }
+  else if (act === "installer" && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; rendre(); }); }
+  else if (act === "plustard") { LS.set("tn_install_vu", true); rendre(); }
+});
+$("voile").addEventListener("click", fermerFiche);
+$("pastille").addEventListener("click", panneauDrive);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (onglet === "sortie") rendre(); });
+window.addEventListener("online", () => planifier(500));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { visites = LS.get("tn_visites", visites); rendre(); planifier(800); } });
+window.addEventListener("storage", e => { if (e.key === "tn_visites") { visites = LS.get("tn_visites", {}); rendre(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+const act = lireActivation();
+rendre();
+if (act === true) testerDrive();
+else if (act === false) toast("Lien d'activation illisible : redemande-le à Geoffrey");
+else planifier(1500);
+setInterval(() => { if (enAttente()) synchroniser(); }, 60000);
+</script>
+</body>
+</html>
