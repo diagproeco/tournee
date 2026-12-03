@@ -429,7 +429,7 @@ const MSG = { reseau: "Pas de réseau pour l'instant : les visites partiront tou
 function panneauDrive() {
   const n = enAttente();
   let h = '<div class="haut"><div style="flex:1"><h2 id="feuilleTitre">Envoi au Drive</h2></div><button class="fermer" type="button" data-act="fermer" aria-label="Fermer">✕</button></div><div class="contenu panneau">';
-  if (!drive) h += "<p>Sur ce téléphone, l'envoi des visites au Drive de Geoffrey n'est pas encore activé.</p><p>Ouvre ici le lien d'activation que Geoffrey t'a envoyé. Tes visites restent quand même enregistrées dans l'appli.</p>";
+  if (!drive) h += "<p>Sur ce téléphone, l'envoi des visites au Drive de Geoffrey n'est pas encore activé. Tes visites restent quand même enregistrées dans l'appli.</p><p>Copie le lien d'activation que Geoffrey t'a envoyé et colle-le ici :</p><div class=\"champ\"><input id=\"fLien\" autocomplete=\"off\" placeholder=\"Colle le lien ici\"></div><div class=\"actions\"><button class=\"btn plein\" type=\"button\" data-act=\"activer\">Activer l'envoi</button></div>";
   else {
     h += '<p class="etat-drive">' + (n ? n + " visite" + (n > 1 ? "s" : "") + " à envoyer." : "Tout est parti dans le Drive.") + "</p>";
     if (derniereErreur) h += "<p>" + esc(MSG[derniereErreur] || ("Le Drive a refusé l'envoi (" + derniereErreur + ").")) + "</p>";
@@ -440,9 +440,14 @@ function panneauDrive() {
   fiche = null; $("feuille").innerHTML = h; $("voile").classList.add("ouvert"); $("feuille").classList.add("ouvert");
 }
 function lireActivation() {
-  const m = /#lien=([\w-]+)/.exec(location.hash || "");
-  if (!m) return null;
+  if (!/#lien=/.test(location.hash || "")) return null;
+  const r = activerDepuis(location.hash);
   try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+  return r;
+}
+function activerDepuis(txt) {
+  const m = /#lien=([\w-]+)/.exec(String(txt || ""));
+  if (!m) return false;
   try {
     const o = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
     if (o && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.u) && typeof o.k === "string" && o.k.length >= 20) { drive = { u: o.u, k: o.k }; LS.set("tn_drive", drive); return true; }
@@ -491,6 +496,7 @@ document.addEventListener("click", e => {
   else if (act === "enregistrerSms") enregistrer(true);
   else if (act === "effacer") effacer();
   else if (act === "envoyer") { fermerFiche(); essais = 0; derniereErreur = ""; synchroniser(); }
+  else if (act === "activer") { if (activerDepuis($("fLien").value)) { fermerFiche(); rendre(); testerDrive(); } else toast("Lien d'activation illisible : vérifie que tout le lien est collé"); }
   else if (act === "installer" && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; rendre(); }); }
   else if (act === "plustard") { LS.set("tn_install_vu", true); rendre(); }
 });
@@ -498,6 +504,7 @@ $("voile").addEventListener("click", fermerFiche);
 $("pastille").addEventListener("click", panneauDrive);
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (onglet === "sortie") rendre(); });
 window.addEventListener("online", () => planifier(500));
+window.addEventListener("hashchange", () => { const r = lireActivation(); if (r === true) { rendre(); testerDrive(); } else if (r === false) toast("Lien d'activation illisible : redemande-le à Geoffrey"); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { visites = LS.get("tn_visites", visites); rendre(); planifier(800); } });
 window.addEventListener("storage", e => { if (e.key === "tn_visites") { visites = LS.get("tn_visites", {}); rendre(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
