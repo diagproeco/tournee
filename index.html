@@ -181,8 +181,8 @@ function prenom(contact) { const m = String(contact || "").trim().match(/^[^,;(\
 function numero(t) { return String(t || "").replace(/[^\d+]/g, ""); }
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function lienSms(num, texte) { return "sms:" + numero(num) + (IOS ? "&" : "?") + "body=" + encodeURIComponent(texte); }
-function texteMerci(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco, merci pour votre accueil. Voici le lien de notre appli de devis : " + LIEN_DEVIS; }
-function texteRelance(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco. Vous avez pu regarder notre appli de devis ? Au prochain dossier, faites juste une demande ici, on s'occupe du reste : " + LIEN_DEVIS; }
+function texteMerci(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco, merci pour votre accueil. Pour un devis dans la journée, demande en ligne en 1 minute : " + LIEN_DEVIS; }
+function texteRelance(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco. Pour votre prochain dossier, devis dans la journée, demande en ligne en 1 minute : " + LIEN_DEVIS; }
 function lienCarte(a, mode) {
   const dest = a.n + ", " + a.a + ", " + a.c;
   return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + "&travelmode=" + (mode === "voiture" ? "driving" : "walking");
