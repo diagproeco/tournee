@@ -181,7 +181,7 @@ function prenom(contact) { const m = String(contact || "").trim().match(/^[^,;(\
 function numero(t) { return String(t || "").replace(/[^\d+]/g, ""); }
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function lienSms(num, texte) { return "sms:" + numero(num) + (IOS ? "&" : "?") + "body=" + encodeURIComponent(texte); }
-function texteMerci(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco, merci pour votre accueil. Voici le lien de notre appli de devis, rien à installer : " + LIEN_DEVIS; }
+function texteMerci(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco, merci pour votre accueil. Voici le lien de notre appli de devis : " + LIEN_DEVIS; }
 function texteRelance(v) { const p = prenom(v.contact); return "Bonjour" + (p ? " " + p : "") + ", c'est Marilyne de Diagproeco. Vous avez pu regarder notre appli de devis ? Au prochain dossier, faites juste une demande ici, on s'occupe du reste : " + LIEN_DEVIS; }
 function lienCarte(a, mode) {
   const dest = a.n + ", " + a.a + ", " + a.c;
@@ -264,7 +264,7 @@ function vuePhrases() {
   const QR = [
     ["On a déjà quelqu'un.", "Gardez-le. Gardez juste le lien de l'appli, pour le jour où il n'est pas disponible."],
     ["Envoyez-nous un mail.", "Je vous envoie le lien par SMS. Votre numéro ?"],
-    ["On n'a pas le temps.", "Dix secondes, je vous la montre. Rien à installer."],
+    ["On n'a pas le temps.", "Dix secondes, je vous la montre."],
     ["C'est combien ?", "Faites une demande dans l'appli, vous recevez le devis. Et vos vendeurs peuvent payer en 4 fois."],
     ["Notre réseau nous impose un diagnostiqueur.", "D'accord. Gardez le lien de l'appli quand même, on ne sait jamais.", "Coche « Réseau imposé » dans la fiche."],
     ["Le responsable n'est pas là.", "", "Laisse une carte, demande son prénom et son jour de présence, coche « Responsable absent »."],
@@ -274,8 +274,8 @@ function vuePhrases() {
   h += '<h2 class="section">Le discours</h2><div class="carte discours">'
     + "<p>« Bonjour, je suis Marilyne, de Diagproeco, les diagnostics immobiliers d'Attignat. »</p>"
     + "<p>« Je sais que vous avez vos diagnostiqueurs, mais testez-nous quand même une fois. »</p>"
-    + "<p>« Je vous montre notre appli de devis sur votre téléphone, ça prend dix secondes. Rien à installer. »</p></div>";
-  h += '<h2 class="section">La carte</h2><div class="carte"><p class="phrase">Pose la carte NFC contre son téléphone : en haut du dos sur un iPhone, au milieu du dos sur un Android. Rien ne se passe ? Il flashe le QR code avec l\'appareil photo. L\'appli de devis s\'ouvre tout de suite : rien à installer.</p><p class="petit">La carte NFC repart avec toi. Laisse 2 ou 3 cartes papier pour les collègues.</p></div>';
+    + "<p>« Je vous montre notre appli de devis sur votre téléphone, ça prend dix secondes. »</p></div>";
+  h += '<h2 class="section">La carte</h2><div class="carte"><p class="phrase">Pose la carte NFC contre son téléphone : en haut du dos sur un iPhone, au milieu du dos sur un Android. Rien ne se passe ? Il flashe le QR code avec l\'appareil photo. L\'appli de devis s\'ouvre tout de suite.</p><p class="petit">La carte NFC repart avec toi. Laisse 2 ou 3 cartes papier pour les collègues.</p></div>';
   h += '<h2 class="section">S\'ils disent…</h2><div class="carte">';
   QR.forEach(([q, r, n]) => { h += '<div class="qr"><div class="q">« ' + esc(q) + ' »</div>' + (r ? '<div class="r">« ' + esc(r) + ' »</div>' : "") + (n ? '<p class="petit">' + esc(n) + "</p>" : "") + "</div>"; });
   h += "</div>";
